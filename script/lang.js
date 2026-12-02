@@ -7,6 +7,8 @@
 // así se puede traducir poco a poco sin que nada se rompa.
 
 window.LANG = (function () {
+  // localStorage se comparte con todas las webs de meowrhino.github.io: clave propia
+  const CLAVE = "snerta:lang";
   const IDIOMAS = ["cat", "es", "en"];
   const DEFECTO = "cat";
   const HTML_LANG = { cat: "ca", es: "es", en: "en" };
@@ -15,16 +17,17 @@ window.LANG = (function () {
   function resolver() {
     if (BUILT) {
       const l = document.documentElement.lang === "ca" ? "cat" : document.documentElement.lang;
-      localStorage.setItem("lang", l);
+      try { localStorage.setItem(CLAVE, l); } catch {}
       return l;
     }
     // ?lang= > localStorage > catalán
     const enUrl = new URLSearchParams(location.search).get("lang");
     if (enUrl && IDIOMAS.includes(enUrl)) {
-      localStorage.setItem("lang", enUrl);
+      try { localStorage.setItem(CLAVE, enUrl); } catch {}
       return enUrl;
     }
-    const guardado = localStorage.getItem("lang");
+    let guardado = null;
+    try { guardado = localStorage.getItem(CLAVE); } catch {}
     return IDIOMAS.includes(guardado) ? guardado : DEFECTO;
   }
 
